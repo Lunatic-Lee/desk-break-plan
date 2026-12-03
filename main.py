@@ -1,12 +1,11 @@
-"""Write the competition entry to /output/entry.txt.
+"""Seven-Day Desk-Break Plan — entry generator.
 
-Entry: a 7-day desk-break plan for office workers — one short,
-equipment-free routine per day, covering stretching, eye rest,
-posture, and breathing resets.
+Writes the final submission text to /output/entry.txt exactly as
+specified, then reads it back and checks it byte for byte so the
+submitted copy is identical to the text below.
 """
 
 import os
-
 
 ENTRY = """7-Day Desk-Break Plan (5 minutes a day, no equipment):
 Day 1 — Neck: slow neck rolls, 5 each way, then chin tucks, 10 reps.
@@ -18,28 +17,25 @@ Day 6 — Posture: sit tall, feet flat, shoulders down; stand and walk for 2 min
 Day 7 — Breathing: breathe in 4 counts, hold 4, out 6; repeat 5 times, then a full-body stretch."""
 
 
-def main():
-    # Guards.
-    assert ENTRY, "ENTRY must be non-empty"
-    assert ENTRY == ENTRY.strip(), "ENTRY must have no leading/trailing whitespace"
-    assert len(ENTRY) <= 1000, "ENTRY must be at most 1000 characters"
-    assert len(ENTRY.encode("utf-8")) == 681, f"ENTRY must encode to exactly 681 UTF-8 bytes, got {len(ENTRY.encode('utf-8'))}"
+def main() -> None:
+    text = ENTRY
+    assert text, "submission text must not be empty"
+    assert text == text.strip(), "submission text must have no leading or trailing whitespace (no stray newline at the end)"
+    assert len(text) <= 1000, "submission text must be at most 1000 characters"
+    raw = text.encode("utf-8")
+    assert len(raw) == 681, f"submission must encode to exactly 681 UTF-8 bytes, got {len(raw)}"
 
-    output_path = "/output/entry.txt"
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+        f.write(text)
 
-    data = ENTRY.encode("utf-8")
-    with open(output_path, "wb") as f:
-        f.write(data)
-    os.chmod(output_path, 0o644)
+    with open("/output/entry.txt", "rb") as f:
+        written = f.read()
+    assert written == raw, "round-trip check failed: file bytes differ from submission text"
 
-    with open(output_path, "rb") as f:
-        read_back = f.read()
-    assert read_back == data, "read-back bytes do not match ENTRY"
-    assert read_back.decode("utf-8") == ENTRY, "read-back text does not match ENTRY"
+    os.chmod("/output/entry.txt", 0o644)
 
-    print(f"Wrote entry to {output_path} ({len(data)} bytes, verified byte-for-byte):")
-    print(ENTRY)
+    print(f"OK: entry.txt written and verified ({len(raw)} bytes, {len(text)} chars)")
 
 
 if __name__ == "__main__":
